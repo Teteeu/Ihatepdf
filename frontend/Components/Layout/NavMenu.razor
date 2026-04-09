@@ -1,0 +1,136 @@
+﻿@inject NavigationManager NavManager
+
+<style>
+    .sidebar {
+        background-image: linear-gradient(180deg, #003366 0%, #002244 100%) !important;
+    }
+
+    /* Estilo Base dos Botões */
+    .btn-menu {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 12px;
+        margin: 8px 15px;
+        border-radius: 12px;
+        text-decoration: none !important;
+        transition: all 0.3s ease;
+        width: calc(100% - 30px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        font-family: 'Segoe UI', sans-serif;
+        font-size: 0.9rem;
+    }
+
+    /* ESTADO INATIVO: Branco bem transparente */
+    .btn-inativo {
+        background-color: rgba(255, 255, 255, 0.15);
+        color: rgba(255, 255, 255, 0.9) !important;
+    }
+
+    /* ESTADO ATIVO: Dourado Transparente */
+    .btn-ativo {
+        background-color: rgba(197, 160, 89, 0.25) !important;
+        color: #C5A059 !important;
+        border: 1px solid #C5A059 !important;
+        font-weight: bold;
+        box-shadow: 0 0 15px rgba(197, 160, 89, 0.1);
+    }
+
+    .btn-menu:hover:not(.btn-ativo) {
+        background-color: rgba(255, 255, 255, 0.15);
+        color: white !important;
+    }
+</style>
+
+<div class="top-row ps-3 navbar navbar-dark" style="background-color: #002244;">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="" style="color: #C5A059; font-weight: bold;">OAB-PE Intranet</a>
+    </div>
+</div>
+
+<div class="nav-scrollable">
+    <nav class="flex-column">
+        
+        @* 1. Botão Conversor *@
+        <div class="nav-item px-3">
+            <a href="conversor?modo=docx" class="btn-menu @(EstaAtivo("docx") ? "btn-ativo" : "btn-inativo")">
+                Conversor PDF para .DOCX
+            </a>
+        </div>
+
+        @* 2. Botão Compressor CORES *@
+        <div class="nav-item px-3" style="margin-top: 10px;">
+            <a href="conversor?modo=compressor" class="btn-menu @(EstaAtivo("compressor") ? "btn-ativo" : "btn-inativo")">
+                Comprimir PDF com CORES
+            </a>
+        </div>
+
+        @* 3. Botão Compressor P&B *@
+        <div class="nav-item px-3" style="margin-top: 10px;">
+            <a href="conversor?modo=pb" class="btn-menu @(EstaAtivo("pb") ? "btn-ativo" : "btn-inativo")">
+                Comprimir PDF (P&B)
+            </a>
+        </div>
+
+        @* 4. Botão Unir PDFs *@
+        <div class="nav-item px-3" style="margin-top: 10px;">
+            <a href="conversor?modo=unir" class="btn-menu @(EstaAtivo("unir") ? "btn-ativo" : "btn-inativo")">
+                Unir vários PDFs
+            </a>
+        </div>
+
+        @* 5. NOVO: Botão Imagens para PDF *@
+        <div class="nav-item px-3" style="margin-top: 10px;">
+            <a href="conversor?modo=img_pdf" class="btn-menu @(EstaAtivo("img_pdf") ? "btn-ativo" : "btn-inativo")">
+                🖼️ Imagens para PDF
+            </a>
+        </div>
+
+        @* 6. Botão Extrair Páginas *@
+        <div class="nav-item px-3" style="margin-top: 10px;">
+            <a href="conversor?modo=extrair" class="btn-menu @(EstaAtivo("extrair") ? "btn-ativo" : "btn-inativo")">
+                ✂️ Extrair Páginas
+            </a>
+        </div>
+
+        @* 7. Botão Dividir PDF em Partes *@
+        <div class="nav-item px-3" style="margin-top: 10px;">
+            <a href="conversor?modo=dividir" class="btn-menu @(EstaAtivo("dividir") ? "btn-ativo" : "btn-inativo")">
+                🗂️ Dividir PDF em Partes
+            </a>
+        </div>
+
+        @* 8. Botão Dividir por Tamanho (MB) *@
+        <div class="nav-item px-3" style="margin-top: 10px;">
+            <a href="conversor?modo=dividir_mb" class="btn-menu @(EstaAtivo("dividir_mb") ? "btn-ativo" : "btn-inativo")">
+                ⚖️ Dividir PDF por Tamanho (MB)
+            </a>
+        </div>
+
+    </nav>
+</div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        NavManager.LocationChanged += (s, e) => StateHasChanged();
+    }
+
+    private bool EstaAtivo(string modoAlvo)
+    {
+        var uri = NavManager.Uri;
+        
+        if (modoAlvo == "docx")
+        {
+            return uri.Contains("modo=docx") || (!uri.Contains("modo=") && uri.Contains("conversor"));
+        }
+
+        if (modoAlvo == "dividir")
+        {
+            return uri.Contains("modo=dividir") && !uri.Contains("modo=dividir_mb");
+        }
+        
+        return uri.Contains($"modo={modoAlvo}");
+    }
+}
