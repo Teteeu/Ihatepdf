@@ -1,7 +1,119 @@
 ﻿@page "/"
+<PageTitle>Ferramentas PDF - OAB-PE</PageTitle>
 
-<PageTitle>Home</PageTitle>
+<div class="container-home">
+    <div class="cabecalho-home">
+        <img src="images/logo-oab.png" alt="Logo OAB-PE" class="logo-home" />
+        <h1 class="titulo-home">Conversor PDF OAB/PE</h1>
+        <p class="subtitulo-home">Sistema oficial de manipulação de arquivos em PDF da OAB-PE.</p>
+    </div>
 
-<h1>Hello, world!</h1>
+    <div class="grid-ferramentas">
+        @foreach (var tool in ferramentas)
+        {
+            <a href="conversor?modo=@tool.Modo" class="card-ferramenta">
+                <div class="card-icone">@tool.Icone</div>
+                <h3 class="card-titulo">@tool.Titulo</h3>
+                <p class="card-desc">@tool.Descricao</p>
+            </a>
+        }
+    </div>
+</div>
 
-Welcome to your new app.
+<style>
+    .container-home {
+        min-height: 100vh;
+        padding: 120px 20px 40px 20px;
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    .cabecalho-home {
+        text-align: center;
+        margin-bottom: 50px;
+    }
+
+    .logo-home {
+        max-height: 120px;
+        margin-bottom: 20px;
+    }
+
+    .titulo-home {
+        color: #003366;
+        font-weight: 800;
+        font-size: 2.5rem;
+        margin: 0;
+    }
+    .subtitulo-home{
+    color: #003366;
+    font-size: 1.15rem;
+    margin-top: 12px;
+    font-weight: 600;
+    text-shadow: 0px 0px 10px rgba(255, 255, 255, 0.9),
+    0px 0px 20px rgba(255, 255, 255, 0.8);
+    }
+
+    .grid-ferramentas {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 25px;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .card-ferramenta {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 16px;
+    padding: 30px 25px;
+    text-decoration: none;
+    /* Transição mais suave e com "elasticidade" */
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+    border: 2px solid transparent;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+/* Efeito de Salto ao passar o mouse */
+.card-ferramenta {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 16px;
+    padding: 30px 25px;
+    text-decoration: none;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); 
+    border: 2px solid transparent;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    position: relative; 
+}
+
+.card-ferramenta:hover {
+    transform: translateY(-25px) scale(1.1); 
+    border-color: #003366; 
+    
+    box-shadow: 0 40px 60px rgba(0, 51, 102, 0.3), 
+                0 15px 25px rgba(0, 0, 0, 0.2);
+                
+    z-index: 10; 
+}
+
+</style>
+
+@code {
+    // A lista que gera os cartões automaticamente!
+    private List<Ferramenta> ferramentas = new()
+    {
+        new Ferramenta("docx", "📄", "PDF para Word", "Converta seus documentos para DOCX com a máxima qualidade e fáceis de editar."),
+        new Ferramenta("compressor", "📉", "Comprimir PDF (Cores)", "Diminua o tamanho do seu arquivo mantendo as cores e a melhor qualidade possível."),
+        new Ferramenta("pb", "🖨️", "Comprimir PDF (P&B)", "Máxima redução de tamanho convertendo seu documento para tons de cinza."),
+        new Ferramenta("unir", "🔗", "Unir PDFs", "Mesclar e juntar vários PDFs em um único arquivo na ordem que desejar."),
+        new Ferramenta("img_pdf", "🖼️", "Imagens para PDF", "Converta suas fotos e imagens (JPG/PNG) em um documento PDF unificado."),
+        new Ferramenta("extrair", "✂️", "Extrair Páginas", "Retire apenas as páginas que você precisa para criar um PDF independente."),
+        new Ferramenta("dividir", "🗂️", "Dividir por Páginas", "Corte o PDF em várias partes informando a quantidade de páginas por arquivo."),
+        new Ferramenta("dividir_mb", "⚖️", "Dividir por Tamanho", "Fatie um arquivo muito pesado em partes com tamanhos exatos em MB.")
+    };
+
+    private record Ferramenta(string Modo, string Icone, string Titulo, string Descricao);
+}

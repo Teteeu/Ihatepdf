@@ -230,3 +230,39 @@
         background: #002244;
         transform: translateY(-2px);
     }
+
+/* =========================================
+         BOTÃO DE VOLTAR E NAVEGAÇÃO
+   ========================================= */
+
+.btn-voltar {
+    display: inline-flex;
+    align-items: center;
+    color: #003366;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.9rem;
+    padding: 10px 18px;
+    border-radius: 30px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    background: #f4f6f8;
+    border: 1px solid #d1d9e0;
+    margin-bottom: 25px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+    .btn-voltar:hover {
+        background: #003366;
+        color: #C5A059 !important;
+        border-color: #003366;
+        transform: translateX(-8px);
+        box-shadow: 0 4px 12px rgba(0, 51, 102, 0.2);
+    }
+    .btn-voltar span {
+        transition: transform 0.3s ease;
+    }
+
+    .btn-voltar:hover span {
+        transform: scale(1.2);
+    }
