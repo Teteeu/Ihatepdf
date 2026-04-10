@@ -1,0 +1,232 @@
+﻿/* =========================================
+   ESTILOS GERAIS E ESTRUTURA
+   ========================================= */
+.container-fundo {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Segoe UI', sans-serif;
+    background: transparent;
+}
+
+.caixa-branca {
+    max-width: 550px;
+    width: 90%;
+    border: 2px solid #C5A059;
+    border-radius: 25px;
+    padding: 15px;
+    background: rgba(255, 255, 255, 0.98);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+    z-index: 1;
+    position: relative;
+}
+
+.titulo-dinamico {
+    color: #003366;
+    margin: 0;
+    font-weight: bold;
+    font-size: 2.2rem;
+    letter-spacing: 0px;
+}
+
+.linha-destaque {
+    width: 60px;
+    height: 3px;
+    background: #C5A059;
+    margin: 10px auto;
+}
+
+.area-upload {
+    background: #fdfdfd;
+    padding: 15px;
+    border-radius: 30px;
+    border: 2px dashed #003366;
+    text-align: center;
+    margin-bottom: 15px;
+    width: 90%;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.item-lista-arquivo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #eee;
+    padding: 8px;
+    margin-bottom: 5px;
+    border-radius: 5px;
+    border: 1px solid #ddd;
+}
+
+/* =========================================
+   COMPONENTES (Botões e Inputs)
+   ========================================= */
+.btn-download {
+    width: 100%;
+    background: #C5A059;
+    color: #003366;
+    border: none;
+    padding: 18px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 1.1rem;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 10px rgba(197, 160, 89, 0.3);
+}
+
+    .btn-download:hover:not([disabled]) {
+        background: #b69350;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(197, 160, 89, 0.4);
+    }
+
+    .btn-download[disabled] {
+        background: #ccc;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+        color: #888;
+    }
+
+    /* Modificadores de tamanho para os botões secundários */
+    .btn-download.btn-menor {
+        margin-top: 15px;
+        padding: 12px;
+        font-size: 1rem;
+    }
+
+    .btn-download.btn-item {
+        margin-bottom: 8px;
+        padding: 12px;
+        font-size: 0.95rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #fff;
+        color: #333;
+        border: 1px solid #C5A059;
+    }
+
+.input-param {
+    width: 100%;
+    padding: 12px;
+    margin-top: 5px;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    font-size: 1rem;
+    box-sizing: border-box;
+    transition: 0.3s;
+}
+
+    .input-param:focus {
+        border-color: #C5A059;
+        outline: none;
+        box-shadow: 0 0 8px rgba(197, 160, 89, 0.2);
+    }
+
+/* =========================================
+   ANIMAÇÕES E PROGRESSO
+   ========================================= */
+.progress-bar-fill {
+    width: 40%;
+    height: 100%;
+    background-color: #C5A059;
+    background-image: linear-gradient(45deg, rgba(255,255,255,.15) 25%, transparent 25%, transparent 50%, rgba(255,255,255,.15) 50%, rgba(255,255,255,.15) 75%, transparent 75%, transparent);
+    background-size: 1rem 1rem;
+    animation: progress-animation 2s linear infinite;
+    border-radius: 10px;
+}
+
+@keyframes progress-animation {
+    0% {
+        transform: translateX(-100%);
+    }
+
+    100% {
+        transform: translateX(250%);
+    }
+}
+
+.spinner {
+    border: 5px solid #F4F4F4;
+    border-top: 5px solid #C5A059;
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    animation: spin 1s linear infinite;
+    margin: auto;
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+/* =========================================
+   REFINAMENTO DE TEXTOS E MENSAGENS
+   ========================================= */
+.label-principal {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 10px;
+    color: #333;
+    font-size: 1.1rem;
+}
+
+.trilha-progresso {
+    width: 100%;
+    background-color: #f3f3f3;
+    border-radius: 10px;
+    height: 10px;
+    overflow: hidden;
+    margin-bottom: 15px;
+    border: 1px solid #ddd;
+}
+
+.mensagem-sucesso {
+    font-size: 0.8rem;
+    color: #555;
+    margin-top: 20px;
+    text-align: center;
+    font-style: italic;
+    background: #fff9e6;
+    padding: 10px;
+    border-radius: 4px;
+    border: 1px solid #C5A059;
+}
+
+.btn-baixar-todos {
+    background: #003366;
+    color: #C5A059;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: 0.2s;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+    .btn-baixar-todos:hover {
+        background: #002244;
+        transform: translateY(-2px);
+    }

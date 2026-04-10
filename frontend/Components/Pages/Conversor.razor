@@ -10,12 +10,10 @@
 <PageTitle>@(modoAtual == "docx" ? "Conversor" : "Compressor") Oficial - OAB-PE</PageTitle>
 
 @* Container Principal - Centraliza a caixa na tela *@
-<div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; font-family: 'Segoe UI', sans-serif; background: transparent;">
+<div class="container-fundo">
     
     @* Caixa Branca do Conversor *@
-    <div style="max-width: 550px; width: 90%; border: 2px solid #C5A059; border-radius: 25px; padding: 15px; 
-                background: rgba(255, 255, 255, 0.98); 
-                box-shadow: 0 15px 35px rgba(0,0,0,0.2); z-index: 1; position: relative;">
+    <div class="caixa-branca">
         
         <div style="text-align: center; margin-bottom: 10px;">
             @* LOGO CENTRAL *@
@@ -24,19 +22,19 @@
         
         @* Título Dinâmico (Corrigido) *@
         <div style="text-align: center; margin-bottom: 30px;">
-            <h1 style="color: #003366; margin: 0; font-weight: bold; font-size: 2.2rem; letter-spacing: 0px;">
+            <h1 class="titulo-dinamico">
 @(modoAtual == "compressor" ? "COMPRIMIR PDF (CORES)" : modoAtual == "pb" ? "COMPRIMIR PDF EM PRETO E BRANCO" : modoAtual == "unir" ? "UNIR VÁRIOS PDFs" : modoAtual == "extrair" ? "EXTRAIR PÁGINAS" : modoAtual == "dividir" ? "DIVIDIR PDF POR PÁGINAS" : modoAtual == "dividir_mb" ? "DIVIDIR POR TAMANHO (MB)" : modoAtual == "img_pdf" ? "IMAGENS PARA PDF" : "PDF PARA .DOCX")
             </h1>
-            <div style="width: 60px; height: 3px; background: #C5A059; margin: 10px auto;"></div>
+            <div class="linha-destaque"></div>
             <p style="color: #666; font-size: 0.9rem; text-transform: uppercase; font-weight: 600;">OAB-PE | Intranet</p>
         </div>
 
 @* Área de Upload Dinâmica *@
-        <div style="background: #fdfdfd; padding: 15px; border-radius: 30px; border: 2px dashed #003366; text-align: center; margin-bottom: 15px; width: 90%; margin-left: auto; margin-right: auto;">
+        <div class="area-upload">
             
             @if (modoAtual == "unir")
             {
-                <label style="display: block; font-weight: bold; margin-bottom: 10px; color: #333; font-size: 1.1rem;">
+                <label class="label-principal">
                     Selecione 2 ou mais PDFs para unir:
                 </label>
                 <InputFile multiple OnChange="AoSelecionarMultiplos" accept=".pdf" disabled="@estaProcessando" style="color: #333; cursor: pointer;" />
@@ -59,7 +57,7 @@
                         }
                     </ul>
                     
-                    <button @onclick="ExecutarUniao" class="btn-download" style="margin-top: 15px; padding: 12px; font-size: 1rem;" disabled="@(arquivosParaUnir.Count < 2 || estaProcessando)">
+                    <button @onclick="ExecutarUniao" class="btn-download btn-menor" disabled="@(arquivosParaUnir.Count < 2 || estaProcessando)">
                         🔄 UNIR ARQUIVOS AGORA
                     </button>
                 }
@@ -67,7 +65,7 @@
             @* --- IMAGENS PARA PDF --- *@
             else if (modoAtual == "img_pdf")
             {
-                <label style="display: block; font-weight: bold; margin-bottom: 10px; color: #333; font-size: 1.1rem;">
+                <label class="label-principal">
                     Selecione as fotos (JPG/PNG) para gerar o PDF:
                 </label>
                 <InputFile multiple OnChange="AoSelecionarImg" accept=".jpg,.jpeg,.png" disabled="@estaProcessando" style="color: #333; cursor: pointer;" />
@@ -79,7 +77,7 @@
                         {
                             var index = i;
                             var arq = arquivosParaUnir[i];
-                            <li style="display: flex; justify-content: space-between; align-items: center; background: #eee; padding: 8px; margin-bottom: 5px; border-radius: 5px; border: 1px solid #ddd;">
+                            <li class="item-lista-arquivo">
                                 <span style="font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 80%;">@(index + 1). @arq.Name</span>
                                 <button type="button" @onclick="() => MoverCima(index)" disabled="@(index == 0)" style="cursor:pointer; margin-right:5px; border:none; background:none; font-size: 1.2rem;">⬆️</button>
                                 <button type="button" @onclick="() => MoverBaixo(index)" disabled="@(index == arquivosParaUnir.Count - 1)" style="cursor:pointer; margin-right:5px; border:none; background:none; font-size: 1.2rem;">⬇️</button>
@@ -88,14 +86,14 @@
                         }
                     </ul>
                     
-                    <button @onclick="ExecutarImgPdf" class="btn-download" style="margin-top: 15px; padding: 12px; font-size: 1rem;" disabled="@(!arquivosParaUnir.Any() || estaProcessando)">
+                    <button @onclick="ExecutarImgPdf" class="btn-download btn-menor" disabled="@(!arquivosParaUnir.Any() || estaProcessando)">
                         🖼️ GERAR PDF DAS IMAGENS
                     </button>
                 }
             }
             else if (modoAtual == "extrair" || modoAtual == "dividir" || modoAtual == "dividir_mb")
             {
-                <label style="display: block; font-weight: bold; margin-bottom: 10px; color: #333; font-size: 1.1rem;">
+                <label class="label-principal">
                     Selecione o PDF base:
                 </label>
                 <InputFile OnChange="AoSelecionarArquivoUnico" accept=".pdf" disabled="@estaProcessando" style="color: #333; cursor: pointer;" />
@@ -109,7 +107,7 @@
                         {
                             <label style="font-weight: bold; color: #003366; font-size: 0.95rem;">Quais páginas extrair? (Ex: 1, 3, 5-10)</label>
                             <input type="text" @bind="paginasExtrair" class="input-param" placeholder="Ex: 1, 3, 5-10" disabled="@estaProcessando" />
-                            <button @onclick="ExecutarExtrair" class="btn-download" style="margin-top:15px" disabled="@(string.IsNullOrWhiteSpace(paginasExtrair) || estaProcessando)">
+                            <button @onclick="ExecutarExtrair" class="btn-download btn-menor" disabled="@(string.IsNullOrWhiteSpace(paginasExtrair) || estaProcessando)">
                                 ✂️ EXTRAIR AGORA
                             </button>
                         }
@@ -117,7 +115,7 @@
                         {
                             <label style="font-weight: bold; color: #003366; font-size: 0.95rem;">Dividir o arquivo a cada quantas páginas?</label>
                             <input type="number" @bind="paginasDividir" class="input-param" min="1" disabled="@estaProcessando" placeholder="Ex: 10" />
-                            <button @onclick="ExecutarDividir" class="btn-download" style="margin-top:15px" disabled="@(paginasDividir == null || paginasDividir < 1 || estaProcessando)">
+                            <button @onclick="ExecutarDividir" class="btn-download btn-menor" disabled="@(paginasDividir == null || paginasDividir < 1 || estaProcessando)">
                                 🗂️ DIVIDIR O PDF
                             </button>
                         }
@@ -125,7 +123,7 @@
                         {
                             <label style="font-weight: bold; color: #003366; font-size: 0.95rem;">Tamanho máximo (em MB) de cada parte:</label>
                             <input type="number" @bind="tamanhoMaxMb" class="input-param" step="0.5" min="0.5" disabled="@estaProcessando" placeholder="Ex: 5" />
-                            <button @onclick="ExecutarDividirTamanho" class="btn-download" style="margin-top:15px" disabled="@(tamanhoMaxMb == null || tamanhoMaxMb <= 0 || estaProcessando)">
+                            <button @onclick="ExecutarDividirTamanho" class="btn-download btn-menor" disabled="@(tamanhoMaxMb == null || tamanhoMaxMb <= 0 || estaProcessando)">
                                 ⚖️ FATIAR POR MB
                             </button>
                         }
@@ -134,7 +132,7 @@
             }
             else if (modoAtual == "docx")
             {
-                <label style="display: block; font-weight: bold; margin-bottom: 10px; color: #333; font-size: 1.1rem;">
+                <label class="label-principal">
                     Selecione os PDFs para converter:
                 </label>
                 @* A palavra 'multiple' abaixo é o que libera o Windows para selecionar vários *@
@@ -142,7 +140,7 @@
             }
             else
             {
-                <label style="display: block; font-weight: bold; margin-bottom: 10px; color: #333; font-size: 1.1rem;">
+                <label class="label-principal">
                     Selecione o arquivo para comprimir:
                 </label>
                 <InputFile OnChange="ExecutarUpload" accept=".pdf" disabled="@estaProcessando" style="color: #333; cursor: pointer;" />
@@ -154,7 +152,7 @@
         {
             <div style="text-align: center; margin: 30px 0;">
                 @* Barra de Progresso Estilizada *@
-                <div style="width: 100%; background-color: #f3f3f3; border-radius: 10px; height: 10px; overflow: hidden; margin-bottom: 15px; border: 1px solid #ddd;">
+                <div class="trilha-progresso">
                     <div class="progress-bar-fill"></div>
                 </div>
                 
@@ -180,15 +178,15 @@
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
                             <h4 style="color: #003366; font-size: 1.05rem; font-weight: bold; margin: 0; text-align: left;">Partes Geradas:</h4>
                             
-                            <button @onclick="BaixarTodos" style="background: #003366; color: #C5A059; border: none; padding: 8px 15px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 0.85rem; transition: 0.2s; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">
+                            <button @onclick="BaixarTodos" class="btn-baixar-todos">
                                 📥 BAIXAR TODOS
                             </button>
                         </div>
                         
                         @* Lista de botões individuais *@
                         @foreach(var arq in arquivosMultiplosParaBaixar)
-                        {
-                            <button @onclick="() => BaixarArquivoEspecifico(arq)" class="btn-download" style="margin-bottom: 8px; padding: 12px; font-size: 0.95rem; display: flex; justify-content: space-between; align-items: center; background: #fff; color: #333; border: 1px solid #C5A059;">
+                        {   
+                            <button @onclick="() => BaixarArquivoEspecifico(arq)" class="btn-download btn-item">
                                 <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 80%; text-align: left;">📄 @arq</span>
                                 <span style="font-weight: bold; color: #003366;">⬇️ BAIXAR</span>
                             </button>
@@ -202,7 +200,7 @@
                     </button>
                 }
 
-                <div style="font-size: 0.8rem; color: #555; margin-top: 20px; text-align: center; font-style: italic; background: #fff9e6; padding: 10px; border-radius: 4px; border: 1px solid #C5A059;">
+                <div class="mensagem-sucesso">
                     <strong>@(arquivosMultiplosParaBaixar.Any() ? "Seus documentos estão prontos." : "Seu documento está pronto.")</strong>
                 </div>
             </div>
@@ -210,53 +208,12 @@
     </div>
 </div>
 
-<style>
-    .btn-download {
-        width: 100%; background: #C5A059; color: #003366; border: none; padding: 18px; border-radius: 8px; 
-        font-weight: bold; cursor: pointer; font-size: 1.1rem; transition: all 0.2s ease;
-        box-shadow: 0 4px 10px rgba(197, 160, 89, 0.3);
-    }
-    .btn-download:hover:not([disabled]) { background: #b69350; transform: translateY(-2px); box-shadow: 0 6px 15px rgba(197, 160, 89, 0.4); }
-    .btn-download[disabled] { background: #ccc; cursor: not-allowed; transform: none; box-shadow: none; color: #888; }
-    
-    .input-param {
-        width: 100%; padding: 12px; margin-top: 5px; border: 2px solid #ddd; border-radius: 8px; font-size: 1rem; box-sizing: border-box; transition: 0.3s;
-    }
-    .input-param:focus { border-color: #C5A059; outline: none; box-shadow: 0 0 8px rgba(197, 160, 89, 0.2); }
-
-    /* Estilo da Barra de Progresso */
-    .progress-bar-fill {
-        width: 40%;
-        height: 100%;
-        background-color: #C5A059;
-        background-image: linear-gradient(45deg, rgba(255,255,255,.15) 25%, transparent 25%, transparent 50%, rgba(255,255,255,.15) 50%, rgba(255,255,255,.15) 75%, transparent 75%, transparent);
-        background-size: 1rem 1rem;
-        animation: progress-animation 2s linear infinite;
-        border-radius: 10px;
-    }
-
-    /* Animação da Barra Correndo */
-    @@keyframes progress-animation {
-        0% { transform: translateX(-100%); }
-        100% { transform: translateX(250%); }
-    }
-
-    /* Mantendo o Spinner original caso precise */
-    .spinner {
-        border: 5px solid #F4F4F4; border-top: 5px solid #C5A059; border-radius: 50%;
-        width: 50px; height: 50px; animation: spin 1s linear infinite; margin: auto;
-    }
-
-    @@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-    @@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-</style>
-
 @code {
     private bool estaProcessando = false;
     private string modoAtual = "docx"; 
     private string? arquivoParaBaixar;
     private List<string> arquivosMultiplosParaBaixar = new();
-    private string apiHost = "http://192.168.0.164:8000";
+    private string apiHost = "http://localhost:8000";
     private List<IBrowserFile> arquivosParaUnir = new();
     private IBrowserFile? arquivoUnicoParaProcessar;
     private string paginasExtrair = "";
