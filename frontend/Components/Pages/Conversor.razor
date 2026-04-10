@@ -101,7 +101,7 @@
                 @if (arquivoUnicoParaProcessar != null)
                 {
                     <div style="margin-top: 15px; text-align: left; padding-top: 15px; border-top: 1px solid #ddd;">
-                        <p style="font-size: 0.9rem; color: #555; margin-bottom: 15px;">📁 <strong>@arquivoUnicoParaProcessar.Name</strong></p>
+                        <p style="font-size: 0.9rem; color: #555; margin-bottom: 15px;">📁 <strong>@arquivoUnicoParaProcessar!.Name</strong></p>
 
                         @if (modoAtual == "extrair")
                         {
@@ -542,13 +542,13 @@ private async Task BaixarArquivoUnico()
 
             await using (var fs = new System.IO.FileStream(caminhoTemp, System.IO.FileMode.Create))
             {
-                await arquivoUnicoParaProcessar.OpenReadStream(maxAllowedSize: 1024 * 1024 * 500).CopyToAsync(fs);
+                await arquivoUnicoParaProcessar!.OpenReadStream(maxAllowedSize: 1024 * 1024 * 500).CopyToAsync(fs);
             }
 
             var streamDoArquivo = new System.IO.FileStream(caminhoTemp, System.IO.FileMode.Open);
             var fileContent = new StreamContent(streamDoArquivo);
             fileContent.Headers.ContentType = new MediaTypeHeaderValue("application/pdf");
-            content.Add(fileContent, "arquivo", arquivoUnicoParaProcessar.Name);
+            content.Add(fileContent, "arquivo", arquivoUnicoParaProcessar!.Name);
             
             content.Add(new StringContent(valorParametro), nomeParametro);
 
