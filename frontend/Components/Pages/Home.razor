@@ -3,7 +3,7 @@
 
 <div class="container-home">
     <div class="cabecalho-home">
-        <img src="images/logo-oab.png" alt="Logo OAB-PE" class="logo-home" />
+        <img src="@Assets["images/logo-oab.png"]" alt="Logo OAB-PE" class="logo-home" />
         <h1 class="titulo-home">Conversor PDF OAB/PE</h1>
         <p class="subtitulo-home">Sistema oficial de manipulação de arquivos em PDF da OAB-PE.</p>
     </div>
@@ -23,82 +23,97 @@
 <style>
     .container-home {
         min-height: 100vh;
-        padding: 120px 20px 40px 20px;
+        padding: 250px 20px 40px 20px;
         font-family: 'Segoe UI', sans-serif;
+        background: linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.5)), url('@Assets["images/fachada-oab.png"]');
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
     }
 
     .cabecalho-home {
-        text-align: center;
-        margin-bottom: 50px;
+    text-align: center;
+    margin-bottom: 50px;
     }
 
     .logo-home {
-        max-height: 120px;
-        margin-bottom: 20px;
+    max-height: 120px;
+    margin-bottom: 20px;
     }
 
     .titulo-home {
-        color: #003366;
-        font-weight: 800;
-        font-size: 2.5rem;
-        margin: 0;
+    color: #003366;
+    font-weight: 800;
+    font-size: 2.5rem;
+    margin: 0;
     }
-    .subtitulo-home{
+
+    .subtitulo-home {
     color: #003366;
     font-size: 1.15rem;
     margin-top: 12px;
     font-weight: 600;
-    text-shadow: 0px 0px 10px rgba(255, 255, 255, 0.9),
-    0px 0px 20px rgba(255, 255, 255, 0.8);
+    text-shadow: 0px 0px 10px rgba(255, 255, 255, 0.9), 0px 0px 20px rgba(255, 255, 255, 0.8);
     }
 
     .grid-ferramentas {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-        gap: 25px;
-        max-width: 1200px;
-        margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 25px;
+    max-width: 1200px;
+    margin: 0 auto;
     }
 
     .card-ferramenta {
     background: rgba(255, 255, 255, 0.95);
     border-radius: 16px;
     padding: 30px 25px;
-    text-decoration: none;
-    /* Transição mais suave e com "elasticidade" */
-    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
-    border: 2px solid transparent;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-}
-
-/* Efeito de Salto ao passar o mouse */
-.card-ferramenta {
-    background: rgba(255, 255, 255, 0.95);
-    border-radius: 16px;
-    padding: 30px 25px;
-    text-decoration: none;
-    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); 
+    text-decoration: none !important;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
     border: 2px solid transparent;
     box-shadow: 0 4px 12px rgba(0,0,0,0.08);
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    position: relative; 
-}
+    align-items: center; /* Centraliza o conteúdo do card */
+    text-align: center;
+    position: relative;
+    }
 
-.card-ferramenta:hover {
-    transform: translateY(-25px) scale(1.1); 
-    border-color: #003366; 
-    
-    box-shadow: 0 40px 60px rgba(0, 51, 102, 0.3), 
-                0 15px 25px rgba(0, 0, 0, 0.2);
-                
-    z-index: 10; 
-}
+    .card-ferramenta:hover {
+    transform: translateY(-25px) scale(1.1);
+    border-color: #003366;
+    box-shadow: 0 40px 60px rgba(0, 51, 102, 0.3), 0 15px 25px rgba(0, 0, 0, 0.2);
+    z-index: 10;
+    }
 
+    /* ESTILO DOS ÍCONES (IGUAL À FOTO DE REFERÊNCIA) */
+    .card-icone {
+    font-size: 2.5rem;
+    margin-bottom: 15px;
+    background: #f4f6f8;
+    width: 80px;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    }
+
+    .card-titulo {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #003366 !important;
+    margin: 0 0 10px 0;
+    text-decoration: none !important;
+    }
+
+    .card-desc {
+    font-size: 0.95rem;
+    color: #666 !important;
+    line-height: 1.5;
+    margin: 0;
+    text-decoration: none !important;
+    }
 </style>
 
 @code {

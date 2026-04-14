@@ -266,3 +266,91 @@
     .btn-voltar:hover span {
         transform: scale(1.2);
     }
+
+
+/* =========================================
+         GIRAR PDF
+
+
+/* Container que guarda todas as páginas */
+.mesa-luz {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 20px;
+    margin-top: 30px;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 12px;
+    border: 1px solid #dee2e6;
+}
+
+/* Card individual de cada página */
+.card-pagina {
+    background: white;
+    padding: 10px;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    text-align: center;
+}
+
+.moldura-imagem {
+    height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: #e9ecef;
+    border-radius: 4px;
+    margin-bottom: 10px;
+}
+
+.img-preview {
+    max-width: 90%;
+    max-height: 90%;
+    /* Transição suave para o giro não ser seco */
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+
+.controles-pagina {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.btn-girar {
+    background: #003366;
+    color: white;
+    border: none;
+    padding: 6px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+    .btn-girar:hover {
+        background: #C5A059;
+        color: #003366;
+    }
+
+.badge-pagina {
+    font-size: 0.75rem;
+    color: #666;
+    font-weight: bold;
+}
+
+.input-escondido {
+    padding: 10px;
+    border: 1px solid #C5A059;
+    border-radius: 8px;
+    cursor: pointer;
+    width: 100%;
+}
+
+.spinner-pessoal {
+    margin-top: 10px;
+    color: #003366;
+    font-weight: bold;
+    font-style: italic;
+}

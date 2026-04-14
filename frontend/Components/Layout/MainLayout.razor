@@ -1,26 +1,9 @@
 ﻿@inherits LayoutComponentBase
 
-<div class="page">
-    <div class="sidebar">
-        <NavMenu />
-    </div>
-
-    <main style="position: relative; overflow-x: hidden;">
-        @* Conteúdo principal sem nenhum recuo (padding) *@
+<div class="page" style="min-height: 100vh;">
+    <main style="width: 100%;">
         <article class="content">
             @Body
         </article>
     </main>
 </div>
-
-<style>
-    /* Remove as margens padrão que criam os espaços brancos */
-    .content {
-        padding: 0 !important;
-    }
-
-    /* Garante que o fundo da área de conteúdo seja invisível para mostrar a imagem do body */
-    main {
-        background-color: transparent !important;
-    }
-</style>
