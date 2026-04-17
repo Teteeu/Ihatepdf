@@ -7,330 +7,199 @@
 @inject NavigationManager NavManager
 @rendermode InteractiveServer
 
-<PageTitle>@(modoAtual == "docx" ? "Conversor" : "Compressor") Oficial - OAB-PE</PageTitle>
+<PageTitle>@(modoAtual == "docx" ? "Conversor" : "Ferramentas") OAB-PE</PageTitle>
 
-@* Container Principal - Centraliza a caixa na tela *@
+@* Link FontAwesome essencial para ícones, setas e o X *@
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+
 <div class="container-fundo">
-    
-    @* Caixa Branca do Conversor *@
     <div class="caixa-branca">
+        
         <a href="/" class="btn-voltar">
             <span>⬅</span> VOLTAR AO INÍCIO
         </a>
 
-        <div style="text-align: center; margin-bottom: 10px;">
-            @* LOGO CENTRAL *@
-            <img src="@Assets["images/logo-oab.png"]" alt="Logo OAB-PE" style="max-height: 120px; width: auto;" />
-        </div>
-        
-        @* Título Dinâmico *@
-        <div style="text-align: center; margin-bottom: 30px;">
-            <h1 class="titulo-dinamico" style="color: #003366; font-weight: 800; font-size: 1.8rem; text-transform: uppercase;">
-                @(modoAtual == "girar" ? "GIRAR PÁGINAS DO PDF" :
-                  modoAtual == "compressor" ? "COMPRIMIR PDF (CORES)" :
-                  modoAtual == "pb" ? "COMPRIMIR PDF EM PRETO E BRANCO" :
-                  modoAtual == "unir" ? "UNIR VÁRIOS PDFs" :
+        <div class="header-caixa">
+            <img src="@Assets["images/logo-oab.png"]" alt="Logo OAB-PE" class="logo-caixa" />
+            <h1 class="titulo-dinamico">
+                @(modoAtual == "girar" ? "GIRAR PÁGINAS" :
+                  modoAtual == "compressor" ? "COMPRIMIR (CORES)" :
+                  modoAtual == "pb" ? "COMPRIMIR (P&B)" :
+                  modoAtual == "unir" ? "UNIR PDFs" :
                   modoAtual == "extrair" ? "EXTRAIR PÁGINAS" :
-                  modoAtual == "dividir" ? "DIVIDIR PDF POR PÁGINAS" :
-                  modoAtual == "dividir_mb" ? "DIVIDIR POR TAMANHO (MB)" :
+                  modoAtual == "dividir" ? "DIVIDIR POR PÁGINAS" :
+                  modoAtual == "dividir_mb" ? "DIVIDIR POR MB" :
                   modoAtual == "img_pdf" ? "IMAGENS PARA PDF" : "PDF PARA .DOCX")
             </h1>
-            <div class="linha-destaque" style="width: 50px; height: 3px; background: #C5A059; margin: 10px auto;"></div>
-            <p style="color: #666; font-size: 0.8rem; text-transform: uppercase; font-weight: 700; letter-spacing: 1px;">OAB-PE | Intranet</p>
+            <div class="linha-destaque"></div>
+            <p class="tag-intranet">OAB-PE | Intranet</p>
         </div>
 
-        @* BLOCO DE CARREGAMENTO *@
         @if (estaProcessando || carregandoGiro)
         {
-            <div class="loading-container" style="text-align: center; margin: 20px 0; padding: 20px; background: #f9f9f9; border-radius: 10px; border: 1px solid #eee;">
-                <div class="progress-bar-oab" style="width: 100%; height: 8px; background: #ddd; border-radius: 5px; overflow: hidden;">
-                    <div class="progress-fill" style="width: 40%; height: 100%; background: #C5A059;"></div>
+            <div class="loading-container">
+                <div class="progress-bar-oab">
+                    <div class="progress-fill"></div>
                 </div>
-                <p style="color: #003366; font-weight: bold; margin-top: 10px;">Aguarde, processando arquivo...</p>
-                <small style="color: #C5A059;">Isso pode levar alguns segundos.</small>
+                <p class="loading-texto">Aguarde, processando arquivo...</p>
             </div>
         }
 
-        @* CONTEÚDO ESPECÍFICO: GIRAR PDF *@
         @if (modoAtual == "girar")
         {
-            @* Só mostra o upload se ainda não processou as páginas *@
             @if (!paginasParaGirar.Any())
             {
-                <div class="area-upload-giro" style="border: 2px dashed #003366; padding: 40px 20px; border-radius: 15px; text-align: center; background: #fcfcfc;">
-                    <label class="label-principal" style="display: block; font-weight: bold; color: #003366; margin-bottom: 15px; font-size: 1.1rem;">
-                        Selecione o arquivo PDF para rotacionar:
-                    </label>
-                    <InputFile OnChange="CarregarPdfParaGirar" accept=".pdf" style="cursor: pointer; color: #333;" />
-                    <p style="margin-top: 15px; font-size: 0.85rem; color: #888;">As páginas serão exibidas abaixo após o carregamento.</p>
+                <div class="upload-zone">
+                    <InputFile OnChange="CarregarPdfParaGirar" accept=".pdf" class="input-transparente" />
+                    <span class="upload-icon">🔃</span>
+                    <span class="upload-text">Selecione o PDF para rotacionar</span>
                 </div>
             }
             else
             {
-                @* Mesa de Luz com as miniaturas reais *@
-                <div class="mesa-luz" style="margin-top: 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 15px; background: #f4f4f4; padding: 15px; border-radius: 12px;">
+                <div class="mesa-luz">
                     @foreach (var pagina in paginasParaGirar)
                     {
-                        <div class="card-pagina" style="background: white; padding: 10px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); text-align: center;">
-                            <div class="moldura-imagem" style="height: 180px; display: flex; align-items: center; justify-content: center; background: #e9e9e9; border-radius: 4px; overflow: hidden; margin-bottom: 10px;">
-                                <img src="data:image/png;base64,@pagina.PreviewBase64"
-                                     style="transform: rotate(@(pagina.Rotacao)deg); max-width: 90%; max-height: 90%; transition: transform 0.3s ease;"
-                                     class="img-preview" />
+                        <div class="card-pagina">
+                            <div class="moldura-imagem">
+                                <img src="data:image/png;base64,@pagina.PreviewBase64" style="transform: rotate(@(pagina.Rotacao)deg);" />
                             </div>
-                
-                            <div class="controles-pagina">
-                                <span class="badge-pagina" style="display: block; font-size: 0.75rem; font-weight: bold; color: #666; margin-bottom: 5px;">Pág. @pagina.Numero</span>
-                                <button type="button" class="btn-girar" @onclick="() => pagina.GirarDireita()" style="background: #003366; color: white; border: none; padding: 8px 12px; border-radius: 5px; cursor: pointer; width: 100%; font-size: 0.8rem;">
-                                    🔃 Girar 90°
-                                </button>
+                            <span class="badge-pagina">Pág. @pagina.Numero</span>
+                            @* Aqui o GirarDireita() volta a funcionar *@
+                            <button type="button" class="btn-girar" @onclick="() => pagina.GirarDireita()">🔃 Girar 90°</button>
+                        </div>
+                    }
+                </div>
+                <button class="btn-download" @onclick="SalvarPdfGirado" disabled="@carregandoGiro">💾 GERAR PDF</button>
+            }
+        }
+        else if (modoAtual == "unir" || modoAtual == "img_pdf" || modoAtual == "docx")
+        {
+            <div class="upload-zone">
+                <InputFile multiple OnChange="@(modoAtual == "img_pdf" ? AoSelecionarImg : AoSelecionarMultiplos)"
+                           accept="@(modoAtual == "img_pdf" ? ".jpg,.jpeg,.png" : ".pdf")"
+                           class="input-transparente" />
+                <span class="upload-icon">@(modoAtual == "unir" ? "🔗" : modoAtual == "img_pdf" ? "🖼️" : "📄")</span>
+                <span class="upload-text">@(modoAtual == "docx" ? "Selecione um ou mais PDFs" : "Selecione os arquivos")</span>
+                <span class="upload-subtext">Ou arraste e solte aqui</span>
+            </div>
+            
+            @if (arquivosParaUnir.Any())
+            {
+                <div class="lista-arquivos">
+                    @for (int i = 0; i < arquivosParaUnir.Count; i++)
+                    {
+                        var index = i; var arq = arquivosParaUnir[index];
+                        var corIcone = modoAtual == "img_pdf" ? "#28a745" : "#dc3545";
+                        var iconeCss = modoAtual == "img_pdf" ? "fas fa-image" : "fas fa-file-pdf";
+
+                        <div class="item-lista-arquivo">
+                            <span class="nome-arquivo-selecionado">
+                                <i class="@iconeCss" style="margin-right: 8px; color: @corIcone;"></i>
+                                @(index + 1). @arq.Name
+                            </span>
+                            <div class="acoes-item-lista">
+                                <button type="button" class="btn-mover" @onclick="() => MoverCima(index)" disabled="@(index == 0)"><i class="fas fa-chevron-up"></i></button>
+                                <button type="button" class="btn-mover" @onclick="() => MoverBaixo(index)" disabled="@(index == arquivosParaUnir.Count - 1)"><i class="fas fa-chevron-down"></i></button>
+                                <button type="button" class="btn-excluir" @onclick="() => RemoverArquivo(arq)"><i class="fas fa-times"></i></button>
                             </div>
                         </div>
                     }
                 </div>
 
-                <button class="btn-download" @onclick="SalvarPdfGirado" style="margin-top: 25px; width: 100%; background: #C5A059; color: #003366; border: none; padding: 15px; border-radius: 10px; font-weight: 800; cursor: pointer; font-size: 1rem; box-shadow: 0 4px 10px rgba(197, 160, 89, 0.3);">
-                    💾 GERAR PDF COM AS ALTERAÇÕES
+                <button @onclick="@(modoAtual == "unir" ? ExecutarUniao : modoAtual == "img_pdf" ? ExecutarImgPdf : ExecutarWordMultiplo)" class="btn-download" disabled="@estaProcessando">
+                    <i class="fas fa-play"></i> <span>@(modoAtual == "docx" ? "CONVERTER PARA WORD" : "PROCESSAR AGORA")</span>
                 </button>
             }
         }
-
-        @* CONTEÚDO ESPECÍFICO: UNIR PDF (Exemplo de como manter organizado) *@
-        else if (modoAtual == "unir")
+        else if (modoAtual == "extrair" || modoAtual == "dividir" || modoAtual == "dividir_mb")
         {
-            @* Seu código de unir aqui dentro... *@
-        }
-
-    </div> @* FIM DA CAIXA BRANCA *@
-
-        @* --- FERRAMENTA 01: GIRAR --- *@
-@if (modoAtual == "girar")
-{
-    <div class="secao-ferramenta">
-        <h2 class="titulo-sessao">Girar Páginas do PDF</h2>
-        
-        <div class="area-upload-especifica">
-            <label class="label-principal">Selecione o arquivo para rotacionar:</label>
-            <InputFile OnChange="CarregarPdfParaGirar" accept=".pdf" class="input-oab" />
-            
-            @if (carregandoGiro)
-            {
-                <p class="status-msg">⏳ Lendo páginas... aguarde.</p>
-            }
-        </div>
-
-        @if (paginasParaGirar.Any())
-        {
-            <div class="mesa-luz">
-                @foreach (var pagina in paginasParaGirar)
-                {
-                    <div class="card-pagina">
-                        <div class="moldura">
-                            <img src="data:image/png;base64,@pagina.PreviewBase64"
-                                 style="transform: rotate(@(pagina.Rotacao)deg);"
-                                 class="preview-pdf" />
-                        </div>
-                        <div class="info-pag">Página @pagina.Numero</div>
-                        <button type="button" class="btn-acao-girar" @onclick="() => pagina.GirarDireita()">
-                            🔃 Girar 90°
-                        </button>
-                    </div>
-                }
+            <div class="upload-zone">
+                <InputFile OnChange="AoSelecionarArquivoUnico" accept=".pdf" disabled="@estaProcessando" class="input-transparente" />
+                <span class="upload-icon">✂️</span>
+                <span class="upload-text">Selecione o PDF base</span>
             </div>
 
-            <button type="button" class="btn-finalizar-giro">
-                💾 GERAR PDF CORRIGIDO
-            </button>
-        }
-    </div>
-}
-
-@* --- FERRAMENTA 02: UNIR --- *@
-else if (modoAtual == "unir")
-{
-    <div class="area-upload">
-        <label class="label-principal">
-            Selecione 2 ou mais PDFs para unir:
-        </label>
-        
-        <InputFile multiple OnChange="AoSelecionarMultiplos" accept=".pdf" disabled="@estaProcessando" style="color: #333; cursor: pointer;" />
-                
-        @if (arquivosParaUnir.Any())
-        {
-            <ul style="list-style: none; padding: 0; margin-top: 15px; text-align: left;">
-                @for (int i = 0; i < arquivosParaUnir.Count; i++)
-                {
-                    var index = i;
-                    var arq = arquivosParaUnir[i];
-                    <li style="display: flex; justify-content: space-between; align-items: center; background: #eee; padding: 8px; margin-bottom: 5px; border-radius: 5px; border: 1px solid #ddd;">
-                        <span style="font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 65%;">
-                            @(index + 1). @arq.Name
-                        </span>
-                        <div>
-                            <button type="button" @onclick="() => MoverCima(index)" disabled="@(index == 0)" style="cursor:pointer; margin-right:5px; border:none; background:none; font-size: 1.2rem;">⬆️</button>
-                            <button type="button" @onclick="() => MoverBaixo(index)" disabled="@(index == arquivosParaUnir.Count - 1)" style="cursor:pointer; margin-right:5px; border:none; background:none; font-size: 1.2rem;">⬇️</button>
-                            <button type="button" @onclick="() => RemoverArquivo(arq)" style="cursor:pointer; color:red; border:none; background:none; font-size: 1.2rem;">❌</button>
-                        </div>
-                    </li>
-                }
-            </ul>
-                    
-            <button @onclick="ExecutarUniao" class="btn-download btn-menor" disabled="@(arquivosParaUnir.Count < 2 || estaProcessando)">
-                🔄 UNIR ARQUIVOS AGORA
-            </button>
-        }
-    </div>
-}
-            @* --- IMAGENS PARA PDF --- *@
-            else if (modoAtual == "img_pdf")
+            @if (arquivoUnicoParaProcessar != null)
             {
-                <label class="label-principal">
-                    Selecione as fotos (JPG/PNG) para gerar o PDF:
-                </label>
-                <InputFile multiple OnChange="AoSelecionarImg" accept=".jpg,.jpeg,.png" disabled="@estaProcessando" style="color: #333; cursor: pointer;" />
-                
-                @if (arquivosParaUnir.Any())
-                {
-                    <ul style="list-style: none; padding: 0; margin-top: 15px; text-align: left;">
-                        @for (int i = 0; i < arquivosParaUnir.Count; i++)
-                        {
-                            var index = i;
-                            var arq = arquivosParaUnir[i];
-                            <li class="item-lista-arquivo">
-                                <span style="font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 80%;">@(index + 1). @arq.Name</span>
-                                <button type="button" @onclick="() => MoverCima(index)" disabled="@(index == 0)" style="cursor:pointer; margin-right:5px; border:none; background:none; font-size: 1.2rem;">⬆️</button>
-                                <button type="button" @onclick="() => MoverBaixo(index)" disabled="@(index == arquivosParaUnir.Count - 1)" style="cursor:pointer; margin-right:5px; border:none; background:none; font-size: 1.2rem;">⬇️</button>
-                                <button type="button" @onclick="() => RemoverArquivo(arq)" style="cursor:pointer; color:red; border:none; background:none; font-size: 1.2rem;">❌</button>
-                            </li>
-                        }
-                    </ul>
-                    
-                    <button @onclick="ExecutarImgPdf" class="btn-download btn-menor" disabled="@(!arquivosParaUnir.Any() || estaProcessando)">
-                        🖼️ GERAR PDF DAS IMAGENS
-                    </button>
-                }
-            }
-            else if (modoAtual == "extrair" || modoAtual == "dividir" || modoAtual == "dividir_mb")
-            {
-                <label class="label-principal">
-                    Selecione o PDF base:
-                </label>
-                <InputFile OnChange="AoSelecionarArquivoUnico" accept=".pdf" disabled="@estaProcessando" style="color: #333; cursor: pointer;" />
-
-                @if (arquivoUnicoParaProcessar != null)
-                {
-                    <div style="margin-top: 15px; text-align: left; padding-top: 15px; border-top: 1px solid #ddd;">
-                        <p style="font-size: 0.9rem; color: #555; margin-bottom: 15px;">📁 <strong>@arquivoUnicoParaProcessar!.Name</strong></p>
-
-                        @if (modoAtual == "extrair")
-                        {
-                            <label style="font-weight: bold; color: #003366; font-size: 0.95rem;">Quais páginas extrair? (Ex: 1, 3, 5-10)</label>
-                            <input type="text" @bind="paginasExtrair" class="input-param" placeholder="Ex: 1, 3, 5-10" disabled="@estaProcessando" />
-                            <button @onclick="ExecutarExtrair" class="btn-download btn-menor" disabled="@(string.IsNullOrWhiteSpace(paginasExtrair) || estaProcessando)">
-                                ✂️ EXTRAIR AGORA
-                            </button>
-                        }
-                        else if (modoAtual == "dividir")
-                        {
-                            <label style="font-weight: bold; color: #003366; font-size: 0.95rem;">Dividir o arquivo a cada quantas páginas?</label>
-                            <input type="number" @bind="paginasDividir" class="input-param" min="1" disabled="@estaProcessando" placeholder="Ex: 10" />
-                            <button @onclick="ExecutarDividir" class="btn-download btn-menor" disabled="@(paginasDividir == null || paginasDividir < 1 || estaProcessando)">
-                                🗂️ DIVIDIR O PDF
-                            </button>
-                        }
-                        else if (modoAtual == "dividir_mb")
-                        {
-                            <label style="font-weight: bold; color: #003366; font-size: 0.95rem;">Tamanho máximo (em MB) de cada parte:</label>
-                            <input type="number" @bind="tamanhoMaxMb" class="input-param" step="0.5" min="0.5" disabled="@estaProcessando" placeholder="Ex: 5" />
-                            <button @onclick="ExecutarDividirTamanho" class="btn-download btn-menor" disabled="@(tamanhoMaxMb == null || tamanhoMaxMb <= 0 || estaProcessando)">
-                                ⚖️ FATIAR POR MB
-                            </button>
-                        }
-                    </div>
-                }
-            }
-            else if (modoAtual == "docx")
-            {
-                <label class="label-principal">
-                    Selecione os PDFs para converter:
-                </label>
-                @* A palavra 'multiple' abaixo é o que libera o Windows para selecionar vários *@
-                <InputFile multiple OnChange="ExecutarUpload" accept=".pdf" disabled="@estaProcessando" style="color: #333; cursor: pointer;" />
-            }
-            else
-            {
-                <label class="label-principal">
-                    Selecione o arquivo para comprimir:
-                </label>
-                <InputFile OnChange="ExecutarUpload" accept=".pdf" disabled="@estaProcessando" style="color: #333; cursor: pointer;" />
-            }
-        </div>
-
-        @* Feedback de Processamento *@
-        @if (estaProcessando)
-        {
-            <div style="text-align: center; margin: 30px 0;">
-                @* Barra de Progresso Estilizada *@
-                <div class="trilha-progresso">
-                    <div class="progress-bar-fill"></div>
+                <div class="opcoes-arquivo">
+                    <p>📁 <strong>@arquivoUnicoParaProcessar.Name</strong></p>
+                    @if (modoAtual == "extrair")
+                    {
+                        <input type="text" @bind="paginasExtrair" class="input-param" placeholder="Ex: 1, 3, 5-10" />
+                        <button @onclick="ExecutarExtrair" class="btn-download">✂️ EXTRAIR PÁGINAS</button>
+                    }
+                    else if (modoAtual == "dividir")
+                    {
+                        <input type="number" @bind="paginasDividir" class="input-param" placeholder="Páginas por arquivo" />
+                        <button @onclick="ExecutarDividir" class="btn-download">🗂️ DIVIDIR PDF</button>
+                    }
+                    else if (modoAtual == "dividir_mb")
+                    {
+                        <input type="number" @bind="tamanhoMaxMb" class="input-param" placeholder="MB por parte" />
+                        <button @onclick="ExecutarDividirTamanho" class="btn-download">⚖️ FATIAR</button>
+                    }
                 </div>
-                
-                <p style="color: #003366; font-weight: bold; font-size: 1rem; margin-bottom: 5px;">
-                    Aguarde, estamos @(modoAtual == "docx" ? "convertendo o arquivo" : modoAtual == "unir" ? "unindo os PDFs em um só arquivo" : modoAtual == "extrair" ? "extraindo as páginas" : modoAtual == "dividir" ? "fatiando o PDF e gerando o ZIP" : modoAtual == "dividir_mb" ? "fatiando o PDF em partes" : "comprimindo o arquivo")...
-                </p>
-                <p style="color: #C5A059; font-size: 0.85rem; font-style: italic;">
-                    Isso pode levar alguns segundos para arquivos maiores.
-                </p>
+            }
+        }
+        else
+        {
+            <div class="upload-zone">
+                <InputFile OnChange="ExecutarUpload" accept=".pdf" class="input-transparente" />
+                <span class="upload-icon">📉</span>
+                <span class="upload-text">Selecione o PDF para comprimir</span>
             </div>
         }
 
-        @* A MÁGICA DOS BOTÕES MÚLTIPLOS ACONTECE AQUI *@
+        @* --- ÁREA DE RESULTADO FINAL (ZIP + INDIVIDUAL) --- *@
+
         @if (!string.IsNullOrEmpty(arquivoParaBaixar) || arquivosMultiplosParaBaixar.Any())
         {
-            <div style="margin-top: 30px; animation: fadeIn 0.5s;">
-                
+            <div class="area-resultado">
+                <div class="msg-sucesso" style="margin-bottom: 20px; text-align: center;">
+                    <i class="fas fa-check-circle"></i> Documento pronto com sucesso!
+                </div>
+
                 @if (arquivosMultiplosParaBaixar.Any())
                 {
-                    <div style="background: #f4f6f8; padding: 15px; border-radius: 10px; border: 1px solid #ddd; margin-bottom: 15px;">
-                        
-                        @* NOVO: Cabeçalho com o título e o botão de Baixar Todos *@
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-                            <h4 style="color: #003366; font-size: 1.05rem; font-weight: bold; margin: 0; text-align: left;">Partes Geradas:</h4>
-                            
-                            <button @onclick="BaixarTodos" class="btn-baixar-todos">
-                                📥 BAIXAR TODOS
-                            </button>
-                        </div>
-                        
-                        @* Lista de botões individuais *@
-                        @foreach(var arq in arquivosMultiplosParaBaixar)
-                        {   
-                            <button @onclick="() => BaixarArquivoEspecifico(arq)" class="btn-download btn-item">
-                                <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 80%; text-align: left;">📄 @arq</span>
-                                <span style="font-weight: bold; color: #003366;">⬇️ BAIXAR</span>
-                            </button>
+                    <button @onclick="BaixarTodosEmZip" class="btn-download" style="background: #003366; color: #C5A059; margin-bottom: 25px;">
+                        <i class="fas fa-file-archive"></i> BAIXAR TUDO (ZIP COMPLETO)
+                    </button>
+
+                    <h3 class="titulo-resultados" style="font-size: 0.85rem; color: #666; margin-bottom: 12px; text-transform: uppercase;">Ou baixe individualmente:</h3>
+                    
+                    <div class="lista-cards-arquivos">
+                        @foreach (var arq in arquivosMultiplosParaBaixar)
+                        {
+                            <div class="card-arquivo-gerado" style="border: 1px solid #eee; background: #fff; margin-bottom: 8px;">
+                                <div class="info-arquivo-gerado">
+                                    <i class="fas fa-file-pdf" style="color: #dc3545;"></i>
+                                    <span class="texto-nome-arquivo" style="font-size: 0.75rem;">@arq</span>
+                                </div>
+                                <button @onclick="() => BaixarArquivoEspecifico(arq)" class="btn-baixar-card btn-sucesso">DOWNLOAD</button>
+                            </div>
                         }
                     </div>
                 }
                 else if (!string.IsNullOrEmpty(arquivoParaBaixar))
                 {
-                    <button @onclick="BaixarArquivoUnico" class="btn-download">
-                        ⬇️ BAIXAR ARQUIVO @(modoAtual == "docx" ? "DOCX" : modoAtual == "dividir" ? "ZIP" : "PDF")
+                    <button @onclick="BaixarArquivoUnico" class="btn-download btn-sucesso">
+                        <i class="fas fa-cloud-download-alt"></i> DOWNLOAD
                     </button>
                 }
-
-                <div class="mensagem-sucesso">
-                    <strong>@(arquivosMultiplosParaBaixar.Any() ? "Seus documentos estão prontos." : "Seu documento está pronto.")</strong>
-                </div>
             </div>
         }
+    </div>
+</div>
 
 @code {
+    // --- DECLARAÇÕES DE VARIÁVEIS (INTEGRAL) ---
     private bool estaProcessando = false;
     private bool carregandoGiro = false;
     private string modoAtual = "docx";
     private string? arquivoParaBaixar;
     private List<string> arquivosMultiplosParaBaixar = new();
-    private string apiHost = "http://localhost:8000";
+    private string apiHost = "http://192.168.5.164:8000";
     private List<IBrowserFile> arquivosParaUnir = new();
     private IBrowserFile? arquivoUnicoParaProcessar;
     private string paginasExtrair = "";
@@ -338,6 +207,19 @@ else if (modoAtual == "unir")
     private float? tamanhoMaxMb = null;
     private List<PaginaPdf> paginasProcessadas = new();
     private List<PaginaPdf> paginasParaGirar = new();
+
+    // --- CLASSE DE PÁGINA (RESTAURADO GIRARDIREITA) ---
+    public class PaginaPdf
+    {
+        public int Numero { get; set; }
+        public string PreviewBase64 { get; set; } = string.Empty;
+        public int Rotacao { get; set; } = 0;
+        public string ArquivoOriginal { get; set; } = string.Empty;
+
+        // ESTE É O MÉTODO QUE ESTAVA FALTANDO:
+        public void GirarDireita() => Rotacao = (Rotacao + 90) % 360;
+    }
+
     protected override void OnInitialized()
     {
         DetectarModo();
@@ -348,159 +230,35 @@ else if (modoAtual == "unir")
     {
         var uri = NavManager.ToAbsoluteUri(NavManager.Uri);
         var query = QueryHelpers.ParseQuery(uri.Query);
-        
-        if (query.TryGetValue("modo", out var modo))
-        {
-            modoAtual = modo.ToString() ?? "docx";
-        }
-        else
-        {
-            modoAtual = "docx";
-        }
-        
-        arquivoParaBaixar = null;
-        arquivosMultiplosParaBaixar.Clear();
-        arquivosParaUnir.Clear();
-        arquivoUnicoParaProcessar = null;
-        paginasExtrair = "";
-        paginasDividir = null;
-        tamanhoMaxMb = null;
-        paginasProcessadas.Clear(); // Limpa as páginas ao trocar de modo
+        modoAtual = query.TryGetValue("modo", out var modo) ? modo.ToString() : "docx";
+        LimparTudo();
     }
 
-    public class PaginaPdf
+    private void LimparTudo()
     {
-        public int Numero { get; set; }
-    
-        // Adicione o "= string.Empty;" ao final da linha
-        public string PreviewBase64 { get; set; } = string.Empty;
-    
-        public int Rotacao { get; set; } = 0;
-        public void GirarDireita() => Rotacao = (Rotacao + 90) % 360;
+        arquivoParaBaixar = null; arquivosMultiplosParaBaixar.Clear(); arquivosParaUnir.Clear();
+        arquivoUnicoParaProcessar = null; paginasParaGirar.Clear(); paginasProcessadas.Clear();
+        paginasExtrair = ""; paginasDividir = null; tamanhoMaxMb = null;
     }
 
-    // ==========================================
-    // LÓGICA OFICIAL: GIRAR PDF
-    // ==========================================
+    // --- LÓGICA DE DOWNLOAD ---
 
-    private async Task CarregarPdfParaGirar(InputFileChangeEventArgs e)
+    private async Task BaixarTodosEmZip()
     {
-        estaProcessando = true;
-        paginasProcessadas.Clear();
-        StateHasChanged();
-
+        estaProcessando = true; StateHasChanged();
         try
         {
-            using var content = new MultipartFormDataContent();
-            // Abre o stream do arquivo real (limite de 200MB)
-            var fileStream = e.File.OpenReadStream(maxAllowedSize: 1024 * 1024 * 200);
-            var fileContent = new StreamContent(fileStream);
-            fileContent.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/pdf");
-            content.Add(fileContent, "arquivo", e.File.Name);
-
-            // Chama o endpoint do Python que vai renderizar o PDF em imagens
-            var response = await Http.PostAsync($"{apiHost}/renderizar_paginas", content);
-
+            var response = await Http.PostAsJsonAsync($"{apiHost}/zipar_arquivos", new { arquivos = arquivosMultiplosParaBaixar });
             if (response.IsSuccessStatusCode)
             {
-                var resultado = await response.Content.ReadFromJsonAsync<List<PaginaPdf>>();
-                if (resultado != null)
-                {
-                    paginasProcessadas = resultado;
-                }
+                var res = await response.Content.ReadFromJsonAsync<Dictionary<string, string>>();
+                if (res != null && res.ContainsKey("nome_zip")) await BaixarArquivoEspecifico(res["nome_zip"]);
             }
         }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Erro ao carregar PDF: {ex.Message}");
-        }
-        finally
-        {
-            estaProcessando = false;
-            StateHasChanged();
-        }
+        finally { estaProcessando = false; StateHasChanged(); }
     }
 
-    private async Task SalvarPdfGirado()
-    {
-        if (!paginasProcessadas.Any()) return;
-
-        estaProcessando = true;
-        arquivoParaBaixar = null;
-        StateHasChanged();
-
-        try
-        {
-            // Envia para o Python a lista de páginas e seus respectivos ângulos de rotação
-            var response = await Http.PostAsJsonAsync($"{apiHost}/executar_giro", paginasProcessadas);
-
-            if (response.IsSuccessStatusCode)
-            {
-                var resultado = await response.Content.ReadFromJsonAsync<RetornoApi>();
-                arquivoParaBaixar = resultado?.nome_para_baixar;
-            }
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Erro ao salvar giro: {ex.Message}");
-        }
-        finally
-        {
-            estaProcessando = false;
-            StateHasChanged();
-        }
-    }
-
-
-    // --- FUNÇÕES DE 1 ARQUIVO (Conversor / Compressor) ---
-
-    private async Task ExecutarUpload(InputFileChangeEventArgs e)
-    {
-        estaProcessando = true;
-        arquivoParaBaixar = null;
-        arquivosMultiplosParaBaixar.Clear();
-        StateHasChanged();
-
-        try
-        {
-            using var content = new MultipartFormDataContent();
-            var fileContent = new StreamContent(e.File.OpenReadStream(maxAllowedSize: 1024 * 1024 * 200));
-            fileContent.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/pdf");
-            content.Add(fileContent, "arquivo", e.File.Name);
-
-            string endpoint = "/converter";
-            if (modoAtual == "compressor") endpoint = "/comprimir_cor";
-            else if (modoAtual == "pb") endpoint = "/comprimir_pb";
-
-            var response = await Http.PostAsync($"{apiHost}{endpoint}", content);
-            if (response.IsSuccessStatusCode)
-            {
-                var resultado = await response.Content.ReadFromJsonAsync<RetornoApi>();
-                arquivoParaBaixar = resultado?.nome_para_baixar;
-                StateHasChanged();
-            }
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Erro no processamento: {ex.Message}");
-        }
-        finally
-        {
-            estaProcessando = false;
-            StateHasChanged();
-        }
-    }
-
-    private async Task BaixarArquivoUnico()
-    {
-        if (!string.IsNullOrEmpty(arquivoParaBaixar))
-        {
-            await BaixarArquivoEspecifico(arquivoParaBaixar);
-            await Task.Delay(500);
-            arquivoParaBaixar = null;
-            StateHasChanged();
-        }
-    }
+    private async Task BaixarArquivoUnico() => await BaixarArquivoEspecifico(arquivoParaBaixar!);
 
     private async Task BaixarArquivoEspecifico(string nomeArquivo)
     {
@@ -508,275 +266,119 @@ else if (modoAtual == "unir")
         await JS.InvokeVoidAsync("location.assign", $"{apiHost}/baixar/{nomeSeguro}");
     }
 
-    private async Task BaixarTodos()
+    // --- INTERAÇÃO COM UI ---
+
+    private void AoSelecionarMultiplos(InputFileChangeEventArgs e) => arquivosParaUnir.AddRange(e.GetMultipleFiles(20));
+    private void AoSelecionarImg(InputFileChangeEventArgs e) => arquivosParaUnir.AddRange(e.GetMultipleFiles(100));
+    private void AoSelecionarArquivoUnico(InputFileChangeEventArgs e) => arquivoUnicoParaProcessar = e.File;
+    private void MoverCima(int i) { if (i > 0) { var it = arquivosParaUnir[i]; arquivosParaUnir.RemoveAt(i); arquivosParaUnir.Insert(i - 1, it); } }
+    private void MoverBaixo(int i) { if (i < arquivosParaUnir.Count - 1) { var it = arquivosParaUnir[i]; arquivosParaUnir.RemoveAt(i); arquivosParaUnir.Insert(i + 1, it); } }
+    private void RemoverArquivo(IBrowserFile f) => arquivosParaUnir.Remove(f);
+
+    // --- PROCESSAMENTO API ---
+
+    private async Task ExecutarWordMultiplo() => await EnviarListaParaApi("/converter");
+    private async Task ExecutarUniao() => await EnviarListaParaApi("/unir_pdfs");
+    private async Task ExecutarImgPdf() => await EnviarListaParaApi("/img_para_pdf");
+
+    private async Task EnviarListaParaApi(string endpoint)
     {
-        estaProcessando = true;
-        StateHasChanged();
-
-        try
-        {
-            var response = await Http.PostAsJsonAsync($"{apiHost}/zipar_arquivos", new { arquivos = arquivosMultiplosParaBaixar });
-            
-            if (response.IsSuccessStatusCode)
-            {
-                var resultado = await response.Content.ReadFromJsonAsync<Dictionary<string, string>>();
-                if (resultado != null && resultado.ContainsKey("nome_zip"))
-                {
-                    await BaixarArquivoEspecifico(resultado["nome_zip"]);
-                }
-            }
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Erro ao gerar pacote ZIP: {ex.Message}");
-        }
-        finally
-        {
-            estaProcessando = false;
-            StateHasChanged();
-        }
-    }
-
-    // --- FUNÇÕES DE MÚLTIPLOS ARQUIVOS (Unir PDFs) ---
-
-    private void AoSelecionarMultiplos(InputFileChangeEventArgs e)
-    {
-        arquivosParaUnir.AddRange(e.GetMultipleFiles(maximumFileCount: 20));
-        arquivoParaBaixar = null;
-        arquivosMultiplosParaBaixar.Clear();
-    }
-
-    private void MoverCima(int index)
-    {
-        if (index > 0)
-        {
-            var item = arquivosParaUnir[index];
-            arquivosParaUnir.RemoveAt(index);
-            arquivosParaUnir.Insert(index - 1, item);
-        }
-    }
-
-    private void MoverBaixo(int index)
-    {
-        if (index < arquivosParaUnir.Count - 1)
-        {
-            var item = arquivosParaUnir[index];
-            arquivosParaUnir.RemoveAt(index);
-            arquivosParaUnir.Insert(index + 1, item);
-        }
-    }
-
-    private void RemoverArquivo(IBrowserFile arquivo)
-    {
-        arquivosParaUnir.Remove(arquivo);
-    }
-
-    private void AoSelecionarImg(InputFileChangeEventArgs e)
-    {
-        arquivosParaUnir.AddRange(e.GetMultipleFiles(maximumFileCount: 100));
-        StateHasChanged();
-    }
-
-    private async Task ExecutarImgPdf()
-    {
-        if (!arquivosParaUnir.Any()) return;
-        estaProcessando = true;
-        arquivoParaBaixar = null;
-        StateHasChanged();
-        var caminhosTemporarios = new List<string>();
+        estaProcessando = true; StateHasChanged();
         try
         {
             using var content = new MultipartFormDataContent();
-            foreach (var arquivo in arquivosParaUnir)
+            foreach (var arq in arquivosParaUnir)
             {
-                var caminhoTemp = System.IO.Path.GetTempFileName();
-                caminhosTemporarios.Add(caminhoTemp);
-                await using (var fs = new System.IO.FileStream(caminhoTemp, System.IO.FileMode.Create))
-                {
-                    await arquivo.OpenReadStream(maxAllowedSize: 1024 * 1024 * 100).CopyToAsync(fs);
-                }
-                var streamDoArquivo = new System.IO.FileStream(caminhoTemp, System.IO.FileMode.Open);
-                var fileContent = new StreamContent(streamDoArquivo);
-                fileContent.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("image/jpeg");
-                content.Add(fileContent, "arquivos", arquivo.Name);
+                var ms = new MemoryStream();
+                await arq.OpenReadStream(1024 * 1024 * 500).CopyToAsync(ms); ms.Position = 0;
+                var sc = new StreamContent(ms);
+                sc.Headers.ContentType = new MediaTypeHeaderValue("application/pdf");
+                content.Add(sc, "arquivos", arq.Name);
             }
-            var response = await Http.PostAsync($"{apiHost}/img_para_pdf", content);
+            var response = await Http.PostAsync($"{apiHost}{endpoint}", content);
             if (response.IsSuccessStatusCode)
             {
-                var resultado = await response.Content.ReadFromJsonAsync<RetornoApi>();
-                arquivoParaBaixar = resultado?.nome_para_baixar;
+                var res = await response.Content.ReadFromJsonAsync<RetornoApi>();
+                if (res?.arquivos_multiplos != null && res.arquivos_multiplos.Any()) arquivosMultiplosParaBaixar = res.arquivos_multiplos;
+                else arquivoParaBaixar = res?.nome_para_baixar;
                 arquivosParaUnir.Clear();
             }
         }
-        catch (Exception ex)
-        {
-            Console.WriteLine(ex.Message);
-        }
-        finally
-        {
-            foreach (var caminho in caminhosTemporarios)
-            {
-                if (System.IO.File.Exists(caminho))
-                {
-                    try { System.IO.File.Delete(caminho); } catch { }
-                }
-            }
-            estaProcessando = false;
-            StateHasChanged();
-        }
+        finally { estaProcessando = false; StateHasChanged(); }
     }
 
-    private async Task ExecutarUniao()
+    private async Task ExecutarExtrair() => await ProcessarSolo("/extrair_paginas", "paginas", paginasExtrair);
+    private async Task ExecutarDividir() => await ProcessarSolo("/dividir_pdf", "paginas_por_arquivo", paginasDividir.ToString()!);
+    private async Task ExecutarDividirTamanho() => await ProcessarSolo("/dividir_pdf_tamanho", "tamanho_mb", tamanhoMaxMb.ToString()!);
+
+    private async Task ProcessarSolo(string endpoint, string param, string valor)
     {
-        if (arquivosParaUnir.Count < 2) return;
-
-        estaProcessando = true;
-        arquivoParaBaixar = null;
-        arquivosMultiplosParaBaixar.Clear();
-        StateHasChanged();
-
-        var caminhosTemporarios = new List<string>();
-
+        estaProcessando = true; StateHasChanged();
         try
         {
             using var content = new MultipartFormDataContent();
-            foreach (var arquivo in arquivosParaUnir)
-            {
-                var caminhoTemp = System.IO.Path.GetTempFileName();
-                caminhosTemporarios.Add(caminhoTemp);
-
-                await using (var fs = new System.IO.FileStream(caminhoTemp, System.IO.FileMode.Create))
-                {
-                    await arquivo.OpenReadStream(maxAllowedSize: 1024 * 1024 * 500).CopyToAsync(fs);
-                }
-
-                var streamDoArquivo = new System.IO.FileStream(caminhoTemp, System.IO.FileMode.Open);
-                var fileContent = new StreamContent(streamDoArquivo);
-                fileContent.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/pdf");
-                content.Add(fileContent, "arquivos", arquivo.Name);
-            }
-
-            using var clientePesado = new HttpClient();
-            clientePesado.Timeout = TimeSpan.FromMinutes(30);
-
-            var response = await clientePesado.PostAsync($"{apiHost}/unir_pdfs", content);
-            
+            var ms = new MemoryStream();
+            await arquivoUnicoParaProcessar!.OpenReadStream(1024 * 1024 * 500).CopyToAsync(ms); ms.Position = 0;
+            var sc = new StreamContent(ms); sc.Headers.ContentType = new MediaTypeHeaderValue("application/pdf");
+            content.Add(sc, "arquivo", arquivoUnicoParaProcessar.Name);
+            content.Add(new StringContent(valor), param);
+            var response = await Http.PostAsync($"{apiHost}{endpoint}", content);
             if (response.IsSuccessStatusCode)
             {
-                var resultado = await response.Content.ReadFromJsonAsync<RetornoApi>();
-                arquivoParaBaixar = resultado?.nome_para_baixar;
-                arquivosParaUnir.Clear();
+                var res = await response.Content.ReadFromJsonAsync<RetornoApi>();
+                if (res?.arquivos_multiplos != null) arquivosMultiplosParaBaixar = res.arquivos_multiplos;
+                else arquivoParaBaixar = res?.nome_para_baixar;
             }
         }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Erro crítico no envio: {ex.Message}");
-        }
-        finally
-        {
-            foreach (var caminho in caminhosTemporarios)
-            {
-                if (System.IO.File.Exists(caminho))
-                {
-                    try { System.IO.File.Delete(caminho); } catch { }
-                }
-            }
-            estaProcessando = false;
-            StateHasChanged();
-        }
+        finally { estaProcessando = false; StateHasChanged(); }
     }
 
-    private void AoSelecionarArquivoUnico(InputFileChangeEventArgs e)
+    // --- FUNÇÕES DE GIRO E COMPRESSÃO ---
+
+    private async Task CarregarPdfParaGirar(InputFileChangeEventArgs e)
     {
-        arquivoUnicoParaProcessar = e.File;
-        arquivoParaBaixar = null;
-        arquivosMultiplosParaBaixar.Clear();
-    }
-
-    private async Task ExecutarExtrair()
-    {
-        if (arquivoUnicoParaProcessar == null || string.IsNullOrWhiteSpace(paginasExtrair)) return;
-        await ProcessarComParametro("/extrair_paginas", "paginas", paginasExtrair);
-    }
-
-    private async Task ExecutarDividir()
-    {
-        if (arquivoUnicoParaProcessar == null || paginasDividir == null || paginasDividir < 1) return;
-        await ProcessarComParametro("/dividir_pdf", "paginas_por_arquivo", paginasDividir.Value.ToString());
-    }
-
-    private async Task ExecutarDividirTamanho()
-    {
-        if (arquivoUnicoParaProcessar == null || tamanhoMaxMb == null || tamanhoMaxMb <= 0) return;
-        await ProcessarComParametro("/dividir_pdf_tamanho", "tamanho_mb", tamanhoMaxMb.Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
-    }
-
-    private async Task ProcessarComParametro(string endpoint, string nomeParametro, string valorParametro)
-    {
-        estaProcessando = true;
-        arquivoParaBaixar = null;
-        arquivosMultiplosParaBaixar.Clear();
-        StateHasChanged();
-
-        var caminhosTemporarios = new List<string>();
-
+        carregandoGiro = true; StateHasChanged();
         try
         {
             using var content = new MultipartFormDataContent();
-            var caminhoTemp = System.IO.Path.GetTempFileName();
-            caminhosTemporarios.Add(caminhoTemp);
-
-            await using (var fs = new System.IO.FileStream(caminhoTemp, System.IO.FileMode.Create))
-            {
-                await arquivoUnicoParaProcessar!.OpenReadStream(maxAllowedSize: 1024 * 1024 * 500).CopyToAsync(fs);
-            }
-
-            var streamDoArquivo = new System.IO.FileStream(caminhoTemp, System.IO.FileMode.Open);
-            var fileContent = new StreamContent(streamDoArquivo);
-            fileContent.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/pdf");
-            content.Add(fileContent, "arquivo", arquivoUnicoParaProcessar!.Name);
-            content.Add(new StringContent(valorParametro), nomeParametro);
-
-            using var clientePesado = new HttpClient();
-            clientePesado.Timeout = TimeSpan.FromMinutes(30);
-
-            var response = await clientePesado.PostAsync($"{apiHost}{endpoint}", content);
-            
-            if (response.IsSuccessStatusCode)
-            {
-                var resultado = await response.Content.ReadFromJsonAsync<RetornoApi>();
-                if (resultado?.arquivos_multiplos != null && resultado.arquivos_multiplos.Any())
-                {
-                    arquivosMultiplosParaBaixar = resultado.arquivos_multiplos;
-                }
-                else
-                {
-                    arquivoParaBaixar = resultado?.nome_para_baixar;
-                }
-                arquivoUnicoParaProcessar = null;
-            }
+            var ms = new MemoryStream(); await e.File.OpenReadStream(1024 * 1024 * 200).CopyToAsync(ms); ms.Position = 0;
+            var sc = new StreamContent(ms); sc.Headers.ContentType = new MediaTypeHeaderValue("application/pdf");
+            content.Add(sc, "arquivo", e.File.Name);
+            var res = await Http.PostAsync($"{apiHost}/renderizar_paginas", content);
+            if (res.IsSuccessStatusCode) paginasParaGirar = await res.Content.ReadFromJsonAsync<List<PaginaPdf>>() ?? new();
         }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Erro crítico no envio: {ex.Message}");
-        }
-        finally
-        {
-            foreach (var caminho in caminhosTemporarios)
-            {
-                if (System.IO.File.Exists(caminho))
-                {
-                    try { System.IO.File.Delete(caminho); } catch { }
-                }
-            }
-            estaProcessando = false;
-            StateHasChanged();
-        }
+        finally { carregandoGiro = false; StateHasChanged(); }
     }
 
-    public class RetornoApi
+    private async Task SalvarPdfGirado()
     {
-        public string? nome_para_baixar { get; set; }
-        public List<string>? arquivos_multiplos { get; set; }
+        carregandoGiro = true; StateHasChanged();
+        var res = await Http.PostAsJsonAsync($"{apiHost}/executar_giro", paginasParaGirar);
+        if (res.IsSuccessStatusCode)
+        {
+            var r = await res.Content.ReadFromJsonAsync<RetornoApi>();
+            await BaixarArquivoEspecifico(r?.nome_para_baixar!);
+            paginasParaGirar.Clear();
+        }
+        carregandoGiro = false; StateHasChanged();
     }
+
+    private async Task ExecutarUpload(InputFileChangeEventArgs e)
+    {
+        estaProcessando = true; StateHasChanged();
+        using var content = new MultipartFormDataContent();
+        var ms = new MemoryStream(); await e.File.OpenReadStream(1024 * 1024 * 200).CopyToAsync(ms); ms.Position = 0;
+        var sc = new StreamContent(ms); sc.Headers.ContentType = new MediaTypeHeaderValue("application/pdf");
+        content.Add(sc, "arquivo", e.File.Name);
+        string end = modoAtual == "compressor" ? "/comprimir_cor" : "/comprimir_pb";
+        var res = await Http.PostAsync($"{apiHost}{end}", content);
+        if (res.IsSuccessStatusCode)
+        {
+            var r = await res.Content.ReadFromJsonAsync<RetornoApi>();
+            arquivoParaBaixar = r?.nome_para_baixar;
+        }
+        estaProcessando = false; StateHasChanged();
+    }
+
+    public class RetornoApi { public string? nome_para_baixar { get; set; } public List<string>? arquivos_multiplos { get; set; } }
 }
