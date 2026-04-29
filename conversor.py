@@ -5,20 +5,16 @@ import base64
 import zipfile
 import threading
 import time
-
 import fitz  # PyMuPDF
-from PIL import Image, ImageStat
-from typing import List, Optional
-
+from PIL import Image
+from typing import List
 from fastapi import FastAPI, UploadFile, File, BackgroundTasks, Form
 from fastapi.responses import FileResponse
 from pdf2docx import Converter
 from werkzeug.utils import secure_filename
 from fastapi.middleware.cors import CORSMiddleware
-
-# ==============================================================================
-# CONFIGURAÇÃO INICIAL
-# ==============================================================================
+# Importação para garantir processamento paralelo
+from starlette.concurrency import run_in_threadpool
 
 app = FastAPI(title="Conversor OAB-PE")
 
@@ -29,50 +25,38 @@ app.add_middleware(
     allow_headers=["*"]
 )
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-STORAGE = os.path.join(BASE_DIR, "arquivos_intranet")
+STORAGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "arquivos_intranet")
 os.makedirs(STORAGE, exist_ok=True)
 
+# Rota Raiz para evitar 404 ao acessar o IP puro
+@app.get("/")
+def raiz():
+    return {"status": "Servidor OAB-PE Ativo", "ambiente": "Intranet"}
 
-# ==============================================================================
-# LIMPEZA DE ARQUIVOS
-# ==============================================================================
-
+# FAXINA (Mantida)
 def faxina_automatica():
     while True:
         try:
-            agora = time.time()
-            limite = agora - (30 * 60)
+            limite = time.time() - (30 * 60)
             for nome in os.listdir(STORAGE):
                 caminho = os.path.join(STORAGE, nome)
                 if os.path.isfile(caminho) and os.path.getmtime(caminho) < limite:
                     os.remove(caminho)
         except: pass
         time.sleep(900)
-
 threading.Thread(target=faxina_automatica, daemon=True).start()
 
-
 def limpar_pos_download(path: str):
-    try:
-        time.sleep(5)
-        if os.path.exists(path): os.remove(path)
-    except: pass
-
-
-# ==============================================================================
-# ROTA DE DOWNLOAD
-# ==============================================================================
+    time.sleep(10)
+    if os.path.exists(path): os.remove(path)
 
 @app.get("/baixar/{n}")
-async def baixar(n: str, bt: BackgroundTasks):
+def baixar(n: str, bt: BackgroundTasks):
     nome_limpo = secure_filename(n)
     path = os.path.join(STORAGE, nome_limpo)
-    
     if os.path.exists(path):
         bt.add_task(limpar_pos_download, path)
-        return FileResponse(path=path, filename=nome_limpo, media_type='application/pdf')
-    
+        return FileResponse(path=path, filename=nome_limpo)
     return {"erro": "Arquivo não encontrado"}
 
 
@@ -104,7 +88,7 @@ def tratar_imagem_blindado(img_pil):
 # ==============================================================================
 
 @app.post("/comprimir_cor")
-async def comprimir_cor(arquivo: UploadFile = File(...)):
+def comprimir_cor(arquivo: UploadFile = File(...)):
     n_s = secure_filename(arquivo.filename)
     nome_base = os.path.splitext(n_s)[0]
     
@@ -149,7 +133,7 @@ async def comprimir_cor(arquivo: UploadFile = File(...)):
 
 
 @app.post("/comprimir_pb")
-async def comprimir_pb(arquivo: UploadFile = File(...)):
+def comprimir_pb(arquivo: UploadFile = File(...)):
     n_s = secure_filename(arquivo.filename)
     nome_base = os.path.splitext(n_s)[0]
     nome_saida = f"{nome_base}_pb.pdf"
@@ -192,7 +176,7 @@ async def comprimir_pb(arquivo: UploadFile = File(...)):
 # ==============================================================================
 
 @app.post("/renderizar_paginas")
-async def renderizar(arquivo: UploadFile = File(...)):
+def renderizar(arquivo: UploadFile = File(...)):
     n_temp = f"giro_{int(time.time())}_{secure_filename(arquivo.filename)}"
     path = os.path.join(STORAGE, n_temp)
     with open(path, "wb") as f:
@@ -213,7 +197,7 @@ async def renderizar(arquivo: UploadFile = File(...)):
 
 
 @app.post("/executar_giro")
-async def executar_giro(paginas: List[dict]):
+def executar_giro(paginas: List[dict]):
     if not paginas: return {"erro": "Vazio"}
     n_temp = paginas[0].get("ArquivoOriginal") or paginas[0].get("arquivoOriginal")
     c_in = os.path.join(STORAGE, n_temp)
@@ -240,7 +224,7 @@ async def executar_giro(paginas: List[dict]):
 # ==============================================================================
 
 @app.post("/unir_pdfs")
-async def unir(arquivos: List[UploadFile] = File(...)):
+def unir(arquivos: List[UploadFile] = File(...)):
     nome_out = f"Unido_OAB_{int(time.time())}.pdf"
     c_out = os.path.join(STORAGE, nome_out)
     d_f = fitz.open()
@@ -253,7 +237,7 @@ async def unir(arquivos: List[UploadFile] = File(...)):
 
 
 @app.post("/extrair_paginas")
-async def extrair_paginas(
+def extrair_paginas(
     arquivo: UploadFile = File(...), 
     paginas: str = Form(...) # O Blazor deve enviar como 'paginas'
 ):
@@ -278,7 +262,7 @@ async def extrair_paginas(
 # ==============================================================================
 
 @app.post("/dividir_pdf")
-async def dividir(arquivo: UploadFile = File(...), paginas_por_arquivo: int = Form(...)):
+def dividir(arquivo: UploadFile = File(...), paginas_por_arquivo: int = Form(...)):
     n_s = secure_filename(arquivo.filename); base = os.path.splitext(n_s)[0]; p_in = os.path.join(STORAGE, f"dp_{n_s}")
     with open(p_in, "wb") as f: shutil.copyfileobj(arquivo.file, f)
     doc = fitz.open(p_in); gerados = []
@@ -289,7 +273,7 @@ async def dividir(arquivo: UploadFile = File(...), paginas_por_arquivo: int = Fo
 
 
 @app.post("/converter")
-async def converter_word(arquivos: List[UploadFile] = File(...)):
+def converter_word(arquivos: List[UploadFile] = File(...)):
     gerados = []
     for arq in arquivos:
         n_s = secure_filename(arq.filename)
@@ -302,7 +286,7 @@ async def converter_word(arquivos: List[UploadFile] = File(...)):
             shutil.copyfileobj(arq.file, f)
             
         cv = Converter(p_in)
-        cv.convert(p_out)
+        cv.convert(p_out, multi_processing=True, cpu_count=4)
         cv.close()
         os.remove(p_in)
         gerados.append(nome_docx)
@@ -310,7 +294,7 @@ async def converter_word(arquivos: List[UploadFile] = File(...)):
     return {"arquivos_multiplos": gerados}
 
 @app.post("/dividir_pdf_tamanho")
-async def dividir_pdf_tamanho(arquivo: UploadFile = File(...), tamanho_mb: float = Form(...)):
+def dividir_pdf_tamanho(arquivo: UploadFile = File(...), tamanho_mb: float = Form(...)):
     """ Divide o PDF garantindo que cada parte tenha no máximo X MB """
     n_s = secure_filename(arquivo.filename)
     base = os.path.splitext(n_s)[0]
@@ -364,7 +348,7 @@ async def dividir_pdf_tamanho(arquivo: UploadFile = File(...), tamanho_mb: float
         return {"arquivos_multiplos": gerados}
 
 @app.post("/img_para_pdf")
-async def img(arquivos: List[UploadFile] = File(...)):
+def img(arquivos: List[UploadFile] = File(...)):
     n_out = f"Imagens_{int(time.time())}.pdf"; p_out = os.path.join(STORAGE, n_out); doc = fitz.open()
     for arq in arquivos:
         img_pdf = fitz.open("img", arq.file.read()).convert_to_pdf(); doc.insert_pdf(fitz.open("pdf", img_pdf))
@@ -372,7 +356,7 @@ async def img(arquivos: List[UploadFile] = File(...)):
 
 
 @app.post("/zipar_arquivos")
-async def zipar(dados: dict):
+def zipar(dados: dict):
     nomes = dados.get("arquivos", []); n_zip = f"OAB_Pacote_{int(time.time())}.zip"; p_zip = os.path.join(STORAGE, n_zip)
     with zipfile.ZipFile(p_zip, 'w') as zf:
         for n in nomes:
