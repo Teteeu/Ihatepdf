@@ -273,7 +273,7 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    max-width: 220px; /* Evita que o nome empurre os botões */
+    max-width: 220px;
 }
 
 .acoes-item-lista {
